@@ -2939,7 +2939,7 @@ function buscarRemision(q){
         const color=saldo===0?'#27AE60':'#D35400';
         return`<div style="margin-bottom:6px">
           <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px">
-            <span style="font-weight:600;color:#333">${sku}${d.tonos&&d.tonos.length?tonoTag({tono:d.tonos.join(', ')}):''}</span>
+            <span style="font-weight:600;color:#333">${sku}${d.tonos&&d.tonos.length?tonoTag({tono:d.tonos.join(', ')}):''}${nomProd(sku)?'<span style="display:block;font-size:11px;font-weight:600;color:#666;margin-top:1px">'+escAttr(nomProd(sku))+'</span>':''}</span>
             <span style="font-weight:700;color:${color}">${saldo===0?'✅ Completo':'⏳ Faltan '+saldo+' cajas'}</span>
           </div>
           <div style="display:flex;gap:4px;font-size:10px;color:#888;margin-bottom:3px">
