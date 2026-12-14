@@ -1970,6 +1970,19 @@ function selCliente(c){
 document.addEventListener('click',()=>{ const sg=document.getElementById('clienteSug'); if(sg) sg.style.display='none'; });
 
 // ── TONOS ─────────────────────────────────────────────────────────────────
+
+// v7: nombre del producto para mostrar junto a la clave (CATALOGO > inventario > nombres del reporte del sistema)
+const NOMBRES_EXTRA={"TX6012A4150":"COMPLEJO IVORY 60x120","CARGO":"POR MANEJO","TX6012A4114":"PETRA GRIS OSCURO 60x120","WPC":"NOGAL SKU: 0101","T603":"JUNTEADOR 5 KG PERLA 5K","T6O7":"JUNTEADOR 5 KG","Z-UP6012A0081":"MARQUIS BEIGE CLARO","TC6012A0580":"POSITANO 60X120 PULIDO","PIEDRA":"ANTRACITA","ANTRACITAMOKA":"PIEDRA ANTRACITA MOKA","ANTRACITANERO":"PIEDRA ANTRACITA NERO","BRUMAARENA":"PIEDRA BRUMA ARENA","BRUMABLANCO":"PIEDRA BRUMA BLANCO","BRUMAGRIS":"PIEDRA BRUMA GRIS","BRUMAMOKA":"PIEDRA BRUMA MOKA","BRUMANEGRO":"PIEDRA BRUMA NEGRO","TP6012B4010":"COREZZI 60x120 MATE 1.44","C-30847":"ADHESIVO UNIVERSAL 20","C-34860":"Adhesivo PSP Porcelanico","61534":"ESPACIADOR P/NIVELAR","61538":"CUÑA P/NIVELAR SLIM","TX6012A4121":"MISTRAL GRIS CLARO","TX6012A4151":"COMPLEJO BEIGE 60x120","T600":"JUNTEADOR BLANCO 5KG","PVC":"GOLDEN WHITE","E":"ESQUINERO PAROTA SKU:","CLIPS":"LAMBRIN INTERIOR","61307":"ESPACIADOR TIPO","62592":"SIST NIVELACION TIPO","62617":"CAMPANA NIVELADORA","TC6060A0950":"PARATY 60x60 PULIDO 1.44","TM6060A0200":"STATUARIO ELISIO 60X60","SDFGA6008":"BARCELONA 60x60 MATE","SDPY61201":"SDPY61201 60x60 MATE 1.44","OP6012B5590":"IMPERO NOIR 60X120 MATE","TM6060B0242":"LILLE GRIS OSCURO 60x60","TP6012A0010":"SOLFATARA SANDY","TP6012A0180":"OLMEC BEIGE 60x120 MATE","JUNTEADOR":"REAL NEGRO","61577":"DISCO DIAMANTADO","63194":"DISCO DIAMANTADO","TA6012A0081":"MARQUIS BEIGE CLARO","61308":"ESPACIADOR TIPO","62598":"SIST NIVELACION TIPO","TA6012A3200":"FLORENCIA BONE 60x120","Z-TX6012A414B":"DARELLO AMARILLO","Z-UP6012A0180":"OLMEC BEIGE 14.5x120cm","Z-TX6012B414C":"DARELLO GRIS MEDIO","TC3060A0620":"FORNALUXT 30x60 PULIDO","TC6060A0380":"AELSIA 60x60 PULIDO 1.44","TX6012A417A":"LUNARA LVORY 60x120","TC6060A0170":"LYRAE 60x60 PULIDO 1.44","TP6012A0080":"MARQUIS ICE 60x120 MATE","TP6060A0012":"SOLFATARA GRIS MEDIO","TP6060A0082":"MARQUIS GRIS 60x60 MATE","TP6060A0170":"FRESNO BEIGE 60x60 MATE","TP6012A0900":"BLANCO 60X120 MATE 1.44","NM6060B0111":"RIGA GRIS OBSCURO 60x60","TC6012A0210":"GARDENIA 60X120 PULIDO","TC6060A0510":"DOZZA-ELITE 60x60 PULIDO","TM6060A0030":"STATUARIO VENATO 60x60","SDFGA6010":"SDFGA6010 60x60 MATE 1.44","TA3060A0190":"Calacatta rome 30x60 MATE","TC6060A0320":"ASLETH 60X60PULIDO 1.44","TC6060A0970":"CAMUS BLANCO 60x60","TA6012A3240":"BILBAO SILVER 60x120","Z-TP6012A0181":"OLMEC GRIS CLARO","0105":"WPC ROBLE BLACK SKU:","0107":"WPC PAROTA SKU: 0107","HTM03":"PVC SANTORINI WHITE","HTM06":"PVC BRUMA BROWN","0110":"CLIPS LAMBRIN INTERIOR"};
+function nomProd(sku){
+  if(!sku) return '';
+  const s=String(sku).trim();
+  if(s.indexOf(' - ')>=0 || !/\d/.test(s)) return '';
+  const c=(typeof CATALOGO!=='undefined'?CATALOGO:[]).find(p=>p.sku===s);
+  if(c&&c.nom&&c.nom!==s) return c.nom;
+  const i=((typeof DB!=='undefined'&&DB&&DB.inventario)||[]).find(p=>p&&p.sku===s);
+  if(i&&i.nom&&i.nom!==s) return i.nom;
+  return NOMBRES_EXTRA[s]||NOMBRES_EXTRA[s.replace(/O(?=\d)/g,'0')]||'';
+}
 function escAttr(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function tonoTag(p){ return p&&p.tono?' <span style="display:inline-block;background:#F4ECF7;color:#6C3483;border-radius:6px;padding:0 5px;font-size:10px;font-weight:700">🎨 '+escAttr(p.tono)+'</span>':''; }
 
@@ -3985,7 +3998,7 @@ function verPartida(num){
     const colorBarra=saldo===0?'#27AE60':'#D35400';
     html+=`<div style="padding:10px 0;border-bottom:0.5px solid #F0F0F0">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-        <span style="font-size:13px;font-weight:700;color:#1F3864">${sku}${(()=>{const t=[...new Set(data.entregas.map(e=>e.tono).filter(Boolean))];return t.length?tonoTag({tono:t.join(', ')}):'';})()}</span>
+        <span style="font-size:13px;font-weight:700;color:#1F3864">${sku}${(()=>{const t=[...new Set(data.entregas.map(e=>e.tono).filter(Boolean))];return t.length?tonoTag({tono:t.join(', ')}):'';})()}${nomProd(sku)?'<span style="display:block;font-size:12px;font-weight:600;color:#555;margin-top:2px">'+escAttr(nomProd(sku))+'</span>':''}</span>
         <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;background:${saldo===0?'#EAFAF1':'#FEF5EC'};color:${saldo===0?'#1E6B3C':'#784212'};border:1px solid ${saldo===0?'#A9DFBF':'#FAD7A0'}">${saldo===0?'✅ Completo':'⏳ Faltan '+saldo+' cajas'}</span>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:7px;text-align:center">
@@ -4019,7 +4032,7 @@ function verPartida(num){
         <span style="font-size:11px;font-weight:700;color:${colorEstado}">${r.estado}</span>
       </div>
       <div class="li-sub">${r.flete}${r.chofer?' · '+r.chofer:''} · ${r.productos.length} prod.</div>
-      <div style="font-size:11px;color:#AAA;margin-top:2px">${r.productos.map(p=>p.sku+' ×'+(p.hoy||p.cant||0)+(p.tono?' · Tono '+escAttr(p.tono):'')).join(' · ')}</div>
+      <div style="font-size:11px;color:#AAA;margin-top:2px">${r.productos.map(p=>p.sku+(nomProd(p.sku)?' ('+escAttr(nomProd(p.sku))+')':'')+' ×'+(p.hoy||p.cant||0)+(p.tono?' · Tono '+escAttr(p.tono):'')).join(' · ')}</div>
     </div>`;
   });
   html+='</div>';
